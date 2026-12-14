@@ -1,0 +1,120 @@
+server:
+  logger:
+    file: logs/app.log
+    level: INFO
+
+ai:
+  provider: ${LLM_PROVIDER:deepseek}
+  deepseek:
+    model: ${DEEPSEEK_MODEL:deepseek-v4-flash}
+    api-key: ${DEEPSEEK_API_KEY:}
+    base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com/v1}
+    temperature: 0.4
+    timeout: 60
+
+database:
+  url: ${DATABASE_URL:}
+  host: ${MYSQL_HOST:127.0.0.1}
+  port: ${MYSQL_PORT:3307}
+  user: ${MYSQL_USER:badminton}
+  password: ${MYSQL_PASSWORD:badminton_pass}
+  name: ${MYSQL_DATABASE:badminton_agent}
+
+milvus:
+  uri: ${MILVUS_URI:http://127.0.0.1:19531}
+  database: ${MILVUS_DATABASE:badminton_rag}
+  collection: ${MILVUS_COLLECTION:badminton_knowledge}
+
+rag:
+  knowledge-dir: data/knowledge
+  bge-m3-path: ${BGE_M3_MODEL_PATH:D:\CodeFile\EduRag\bge-m3}
+  bge-reranker-path: ${BGE_RERANKER_MODEL_PATH:D:\CodeFile\EduRag\bge-reranker-large}
+  parent-chunk-size: 1200
+  child-chunk-size: 300
+  chunk-overlap: 50
+  retrieval-k: 8
+  candidate-m: 4
+
+cv:
+  provider: ${CV_PROVIDER:mock}
+  base-url: ${CV_API_BASE_URL:http://127.0.0.1:8100}
+  poll-interval-seconds: ${CV_POLL_INTERVAL_SECONDS:0.5}
+  timeout-seconds: ${CV_TIMEOUT_SECONDS:600}
+
+amap:
+  api-key: ${AMAP_MAPS_API_KEY:}
+  mcp-url: ${AMAP_MCP_URL:https://mcp.amap.com/mcp}
+
+storage:
+  videos-dir: storage/videos
+  replays-dir: storage/replays
+
+center:
+  host: 127.0.0.1
+  port: 3600
+
+mcp:
+  rag:
+    host: 127.0.0.1
+    port: 3611
+    url: http://127.0.0.1:3611/mcp
+  gear:
+    host: 127.0.0.1
+    port: 3612
+    url: http://127.0.0.1:3612/mcp
+  venue:
+    host: 127.0.0.1
+    port: 3613
+    url: http://127.0.0.1:3613/mcp
+
+app:
+  coordinator:
+    port: 3601
+    card:
+      name: "BadmintonCoordinatorAgent"
+      description: "羽毛球AI助手总控编排智能体：负责意图识别、上下文按需装配、通过A2A委派专业子智能体以及调用MCP工具（知识库/装备/球馆）。"
+      host: 127.0.0.1
+      version: "1.0.0"
+    skills:
+      - id: badminton_orchestrate
+        name: 羽毛球多意图编排与对话
+        description: "识别用户意图，支持本场复盘追问（A2A委派）、技战术与规则检索（RAG MCP）、训练计划定制、羽毛球装备数据卡推荐（Gear MCP）及附近球馆查询（Venue MCP）。"
+        tags:
+          - 意图识别
+          - 编排路由
+          - 训练建议
+          - 装备推荐
+          - 球馆查询
+        examples:
+          - "帮我分析一下刚才那场球为什么失分多，顺便给个训练计划"
+          - "预算800元，双打网前推荐哪款球拍？"
+          - "帮我找一下北京朝阳区附近的羽毛球馆"
+
+  review:
+    port: 3602
+    card:
+      name: "BadmintonReviewAgent"
+      description: "羽毛球单打比赛复盘智能体：异步编排CV四模态分析、计算8类技战术统计与得失分推断、生成结构化复盘报告并回答本场比赛细节问题。"
+      host: 127.0.0.1
+      version: "1.0.0"
+    skills:
+      - id: analyze_match_video
+        name: 羽毛球单打视频异步复盘
+        description: "接收本地视频路径与我方半场(near/far)，调用CV模块、融合统计与得失分推断，落库并输出结构化复盘报告Artifact。"
+        tags:
+          - 视频复盘
+          - CV分析
+          - 得失分推断
+          - 复盘报告
+        examples:
+          - "分析比赛视频并生成单打复盘报告"
+      - id: answer_match_question
+        name: 本场比赛技战术深度问答
+        description: "根据analysis_id查询已入库的单打统计数据与得分回合明细，结合战术知识回答用户针对本场比赛的追问。"
+        tags:
+          - 比赛问答
+          - 数据归因
+          - 单打复盘
+        examples:
+          - "我在第二阶段主要丢分原因是什么？"
+          - "我的杀球和高远球比例合理吗？"

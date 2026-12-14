@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Environment & Secrets
+.env
+logs/
+
+# Storage & Runtime Data
+storage/videos/*
+!storage/videos/.gitkeep
+storage/replays/*
+!storage/replays/.gitkeep
+*.db
+*.sqlite3
+
+# Docker volumes
+volumes/
+
+# Frontend (kept locally, excluded from backend-only GitHub repository)
+frontend/
+
+# Model weights (large binaries)
+cv_service/weights/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+
+# IDE
+.idea/
+.vscode/
